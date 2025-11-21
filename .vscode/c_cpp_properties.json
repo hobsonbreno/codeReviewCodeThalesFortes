@@ -4,18 +4,40 @@
             "name": "Pico",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${userHome}/.pico-sdk/sdk/2.2.0/**"
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/inc",
+                "${env:HOME}/.pico-sdk/sdk/2.2.0/src/**",
+                "${env:HOME}/.pico-sdk/sdk/2.2.0/src/common/**",
+                "${env:HOME}/.pico-sdk/sdk/2.2.0/src/rp2_common/**",
+                "${env:HOME}/.pico-sdk/sdk/2.2.0/src/rp2040/**",
+                "${env:HOME}/.pico-sdk/sdk/2.2.0/lib/**",
+                "${workspaceFolder}/lib/FreeRTOS-Kernel/include",
+                "${workspaceFolder}/lib/FreeRTOS-Kernel/portable/ThirdParty/GCC/RP2040",
+                "${workspaceFolder}/build/generated/pico_base"
             ],
-            "forcedInclude": [
-                "${workspaceFolder}/build/generated/pico_base/pico/config_autogen.h",
-                "${userHome}/.pico-sdk/sdk/2.2.0/src/common/pico_base_headers/include/pico.h"
+            "defines": [
+                "PICO_BOARD=pico",
+                "PICO_BUILD=1",
+                "PICO_NO_HARDWARE=0",
+                "PICO_ON_DEVICE=1",
+                "PICO_TARGET_NAME=rp2040-freertos-template",
+                "PICO_CMAKE_BUILD_TYPE=Release",
+                "CFG_TUSB_MCU=OPT_MCU_RP2040",
+                "CFG_TUSB_OS=OPT_OS_PICO",
+                "LIB_PICO_STDLIB=1",
+                "LIB_PICO_PLATFORM=1"
             ],
-            "defines": [],
-            "compilerPath": "${userHome}/.pico-sdk/toolchain/14_2_Rel1/bin/arm-none-eabi-gcc.exe",
-            "compileCommands": "${workspaceFolder}/build/compile_commands.json",
-            "cStandard": "c17",
-            "cppStandard": "c++14",
-            "intelliSenseMode": "linux-gcc-arm"
+            "compilerPath": "${env:HOME}/.pico-sdk/toolchain/14_2_Rel1/bin/arm-none-eabi-gcc",
+            "cStandard": "gnu11",
+            "cppStandard": "gnu++14",
+            "intelliSenseMode": "gcc-arm",
+            "compileCommands": "${workspaceFolder}/compile_commands.json",
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "${env:HOME}/.pico-sdk/sdk/2.2.0"
+                ]
+            }
         }
     ],
     "version": 4

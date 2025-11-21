@@ -57,13 +57,22 @@ SSD1306_Error_t ssd1306_FillBuffer(uint8_t* buf, uint32_t len) {
 void ssd1306_Init(void) { 
     
     sleep_ms(100); // Espera o display inicializar
-    i2c_init(i2c1, SSD1306_I2C_CLK * 1000); // Inicializa I2C
-    // Configura pinos
-    gpio_set_function(I2C_SDA_PIN_OLED, GPIO_FUNC_I2C); 
-    gpio_set_function(I2C_SCL_PIN_OLED, GPIO_FUNC_I2C);
-    // Habilita pull-ups
-    gpio_pull_up(I2C_SDA_PIN_OLED);
-    gpio_pull_up(I2C_SCL_PIN_OLED);
+    
+    // Verifica se I2C já foi inicializado, se não, inicializa
+    static bool i2c_initialized = false;
+    if (!i2c_initialized) {
+        i2c_init(SSD1306_I2C_PORT, SSD1306_I2C_CLK * 1000); // Usa a porta definida no config
+        // Configura pinos
+        gpio_set_function(I2C_SDA_PIN_OLED, GPIO_FUNC_I2C); 
+        gpio_set_function(I2C_SCL_PIN_OLED, GPIO_FUNC_I2C);
+        // Habilita pull-ups
+        gpio_pull_up(I2C_SDA_PIN_OLED);
+        gpio_pull_up(I2C_SCL_PIN_OLED);
+        i2c_initialized = true;
+        printf("I2C inicializado na porta %s com pinos SDA=%d, SCL=%d\n", 
+               (SSD1306_I2C_PORT == i2c0) ? "i2c0" : "i2c1", 
+               I2C_SDA_PIN_OLED, I2C_SCL_PIN_OLED);
+    }
 
     // Inicializa o display 
     ssd1306_SetDisplayOn(0); // Desliga o display temporariamente
@@ -160,6 +169,7 @@ void ssd1306_Init(void) {
     SSD1306.CurrentY = 0;
     
     SSD1306.Initialized = 1;
+    printf("Display SSD1306 inicializado com sucesso!\n");
 }
 
 /* Fill the whole screen with the given color */

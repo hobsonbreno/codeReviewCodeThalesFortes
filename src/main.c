@@ -4,13 +4,13 @@
 #include "hardware/gpio.h"
 #include "FreeRTOS.h"
 #include "task.h"
-#include "inc/ssd1306.h"
-#include "inc/ssd1306_fonts.h"
+#include "../inc/ssd1306.h"
+#include "../inc/ssd1306_fonts.h"
 
 #define LED_PIN 12
-#define I2C_PORT i2c0
-#define I2C_SDA 0
-#define I2C_SCL 1
+#define I2C_PORT i2c1  // Mudança: usar i2c1 para consistência
+#define I2C_SDA 14     // Mudança: usar pinos 14/15 conforme driver
+#define I2C_SCL 15     // Mudança: usar pinos 14/15 conforme driver
 #define FUNC_I2C 3 
 
 void led_task(void *pvParameters) {
@@ -32,17 +32,24 @@ void uart_task(void *pvParameters) {
     }
 }
 
-
 void oled_task(void *pvParameters) {
-    i2c_init(I2C_PORT, 400 * 1000);
-    gpio_set_function(I2C_SDA, FUNC_I2C);
-    gpio_set_function(I2C_SCL, FUNC_I2C);
-    gpio_pull_up(I2C_SDA);
-    gpio_pull_up(I2C_SCL);
-
+    // Inicializa o display e verifica se foi bem-sucedido
     ssd1306_Init();
+    
+    // Testa se o display está funcionando
     ssd1306_Fill(Black);
+    ssd1306_SetCursor(0, 0);
+    ssd1306_WriteString("Testando...", Font_11x18, White);
     ssd1306_UpdateScreen();
+    
+    // Aguarda um momento para verificar se o display responde
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    
+    if (!ssd1306_GetDisplayOn()) {
+        printf("ERRO: Display OLED não inicializou corretamente!\n");
+        // Continue tentando ou suspend a task
+        vTaskSuspend(NULL);
+    }
 
     int blink = 0;
     char buffer[32];

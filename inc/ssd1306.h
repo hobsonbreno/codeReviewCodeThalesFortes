@@ -3,9 +3,10 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <_ansi.h>
 
-_BEGIN_STD_C
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #include "ssd1306_conf.h"
 
@@ -146,6 +147,8 @@ void ssd1306_ScrollTextHorizontal(const char* text, SSD1306_Font_t Font, SSD1306
 
 // ========================================
 
-_END_STD_C
+#ifdef __cplusplus
+}
+#endif
 
 #endif // __SSD1306_H__
