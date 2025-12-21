@@ -3,50 +3,59 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
+#include "hardware/i2c.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include "ssd1306_conf.h"
+// BitDogLab Configuration (seguindo padrão oficial)
+#define ssd1306_i2c_clock 400  // 400kHz como no exemplo BitDogLab
+#define ssd1306_width 128      // Largura do display
+#define ssd1306_height 64      // Altura do display
+#define ssd1306_n_pages 8      // Número de páginas (64/8 = 8)
 
-#define SSD1306_I2C_CLK 400
+// Buffer length calculation
+extern uint16_t ssd1306_buffer_length;
 
-#ifdef SSD1306_X_OFFSET
-#define SSD1306_X_OFFSET_LOWER (SSD1306_X_OFFSET & 0x0F)
-#define SSD1306_X_OFFSET_UPPER ((SSD1306_X_OFFSET >> 4) & 0x07)
-#else
-#define SSD1306_X_OFFSET_LOWER 0
-#define SSD1306_X_OFFSET_UPPER 0
-#endif
+// BitDogLab render area structure
+struct render_area {
+    uint8_t start_column;
+    uint8_t end_column;
+    uint8_t start_page;
+    uint8_t end_page;
+};
 
-/* vvv I2C config vvv */
+// BitDogLab ssd1306_t structure para bitmaps
+typedef struct {
+    uint8_t *ram_buffer;
+    uint16_t bufsize;
+    uint8_t width;
+    uint8_t height;
+    bool external_vcc;
+    uint8_t i2c_addr;
+    i2c_inst_t *i2c_port;
+} ssd1306_t;
 
-#ifndef SSD1306_I2C_PORT
-#define SSD1306_I2C_PORT        i2c1
-#endif
+// BitDogLab Functions (seguindo exatamente o padrão fornecido)
+void ssd1306_init(void);
+void calculate_render_area_buffer_length(struct render_area *frame_area);
+void render_on_display(uint8_t *ssd, struct render_area *frame_area);
 
-#ifndef SSD1306_I2C_ADDR
-#define SSD1306_I2C_ADDR        0x3C
-#endif
+// Funções de desenho BitDogLab
+void ssd1306_draw_string(uint8_t *ssd, int16_t x, int16_t y, char *string);
+void ssd1306_draw_char(uint8_t *ssd, int16_t x, int16_t y, char ch);
+void ssd1306_draw_line(uint8_t *ssd, int x_0, int y_0, int x_1, int y_1, bool set);
+void ssd1306_set_pixel(uint8_t *ssd, int x, int y, bool set);
 
-/* ^^^ I2C config ^^^ */
+// Funções de bitmap BitDogLab
+void ssd1306_init_bm(ssd1306_t *ssd, uint8_t width, uint8_t height, bool external_vcc, uint8_t i2c_addr, i2c_inst_t *i2c_port);
+void ssd1306_config(ssd1306_t *ssd);
+void ssd1306_draw_bitmap(ssd1306_t *ssd, const uint8_t *bitmap);
+void ssd1306_send_data(ssd1306_t *ssd);
 
-// SSD1306 OLED height in pixels
-#ifndef SSD1306_HEIGHT
-#define SSD1306_HEIGHT          64
-#endif
-
-// SSD1306 width in pixels
-#ifndef SSD1306_WIDTH
-#define SSD1306_WIDTH           128
-#endif
-
-#ifndef SSD1306_BUFFER_SIZE
-#define SSD1306_BUFFER_SIZE   SSD1306_WIDTH * SSD1306_HEIGHT / 8
-#endif
-
-// Enumeration for screen colors
+// Compatibilidade com sistema atual
 typedef enum {
     Black = 0x00, // Black color, no pixel
     White = 0x01  // Pixel is set. Color depends on OLED
@@ -57,7 +66,6 @@ typedef enum {
     SSD1306_ERR = 0x01  // Generic error.
 } SSD1306_Error_t;
 
-// Struct to store transformations
 typedef struct {
     uint16_t CurrentX;
     uint16_t CurrentY;
@@ -70,7 +78,6 @@ typedef struct {
     uint8_t y;
 } SSD1306_VERTEX;
 
-/** Font */
 typedef struct {
 	const uint8_t width;                /**< Font width in pixels */
 	const uint8_t height;               /**< Font height in pixels */
@@ -78,77 +85,19 @@ typedef struct {
     const uint8_t *const char_width;    /**< Proportional character width in pixels (NULL for monospaced) */
 } SSD1306_Font_t;
 
-// Procedure definitions
-void ssd1306_Init(void);
+// Funções de compatibilidade com sistema existente
 void ssd1306_Fill(SSD1306_COLOR color);
 void ssd1306_UpdateScreen(void);
 void ssd1306_DrawPixel(uint8_t x, uint8_t y, SSD1306_COLOR color);
 char ssd1306_WriteChar(char ch, SSD1306_Font_t Font, SSD1306_COLOR color);
 char ssd1306_WriteString(char* str, SSD1306_Font_t Font, SSD1306_COLOR color);
 void ssd1306_SetCursor(uint8_t x, uint8_t y);
-void ssd1306_Line(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color);
-void ssd1306_DrawArc(uint8_t x, uint8_t y, uint8_t radius, uint16_t start_angle, uint16_t sweep, SSD1306_COLOR color);
-void ssd1306_DrawArcWithRadiusLine(uint8_t x, uint8_t y, uint8_t radius, uint16_t start_angle, uint16_t sweep, SSD1306_COLOR color);
-void ssd1306_DrawCircle(uint8_t par_x, uint8_t par_y, uint8_t par_r, SSD1306_COLOR color);
-void ssd1306_FillCircle(uint8_t par_x,uint8_t par_y,uint8_t par_r,SSD1306_COLOR par_color);
-void ssd1306_Polyline(const SSD1306_VERTEX *par_vertex, uint16_t par_size, SSD1306_COLOR color);
-void ssd1306_DrawRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color);
-void ssd1306_FillRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color);
-
-/**
- * @brief Invert color of pixels in rectangle (include border)
- * 
- * @param x1 X Coordinate of top left corner
- * @param y1 Y Coordinate of top left corner
- * @param x2 X Coordinate of bottom right corner
- * @param y2 Y Coordinate of bottom right corner
- * @return SSD1306_Error_t status
- */
-SSD1306_Error_t ssd1306_InvertRectangle(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2);
-
-void ssd1306_DrawBitmap(uint8_t x, uint8_t y, const unsigned char* bitmap, uint8_t w, uint8_t h, SSD1306_COLOR color);
-
-/**
- * @brief Sets the contrast of the display.
- * @param[in] value contrast to set.
- * @note Contrast increases as the value increases.
- * @note RESET = 7Fh.
- */
 void ssd1306_SetContrast(const uint8_t value);
-
-/**
- * @brief Set Display ON/OFF.
- * @param[in] on 0 for OFF, any for ON.
- */
 void ssd1306_SetDisplayOn(const uint8_t on);
-
-/**
- * @brief Reads DisplayOn state.
- * @return  0: OFF.
- *          1: ON.
- */
 uint8_t ssd1306_GetDisplayOn();
-
-// Low-level procedures
-void ssd1306_WriteCommand(uint8_t byte);
-void ssd1306_WriteData(uint8_t* buffer, size_t buff_size);
-SSD1306_Error_t ssd1306_FillBuffer(uint8_t* buf, uint32_t len);
-
-// ==================== JÁ COM COMENTÁRIOS DE DOCUMENTAÇÃO API (Estilo doxygen) em ssd1306.c ====================
-
-void ssd1306_StartScrollRight(uint8_t startPage, uint8_t endPage, uint8_t scrollSpeed);
-void ssd1306_StartScrollLeft(uint8_t startPage, uint8_t endPage, uint8_t scrollSpeed);
-void ssd1306_StopScroll(void);
-void ssd1306_WriteStringWrapped(const char* str, SSD1306_Font_t Font, SSD1306_COLOR color);
-void ssd1306_DrawTriangle(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color);
-void ssd1306_FillTriangle(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, SSD1306_COLOR color);
-
-void ssd1306_ScrollTextHorizontal(const char* text, SSD1306_Font_t Font, SSD1306_COLOR color, uint8_t y, uint16_t delay_ms);
-
-// ========================================
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // __SSD1306_H__
+#endif /* __SSD1306_H__ */

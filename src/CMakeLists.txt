@@ -1,8 +1,6 @@
 add_executable(${ProjectName}
     main.c
-    ../inc/ssd1306.c
-    ../inc/ssd1306_fonts.c
-    ../inc/ssd1306_bitmaps.c
+    ../inc/ssd1306_simple.c
 )
 
 target_include_directories(${ProjectName} PRIVATE
@@ -16,9 +14,9 @@ target_link_libraries(${ProjectName}
     pico_stdlib 
     FreeRTOS-Kernel-Heap4 
     hardware_gpio
-    hardware_adc
-    hardware_pwm
     hardware_i2c
+    pico_float
+    pico_double
 )
 
 pico_add_extra_outputs(${ProjectName})
